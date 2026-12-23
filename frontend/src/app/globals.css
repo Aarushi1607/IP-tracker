@@ -2,129 +2,194 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
-}
+/*
+ * IPTrack Design System — Light-only visual language
+ * Source of truth: design-reference/templates/ip-portal-design-system.png
+ *                  design-reference/components/ (semantic foregrounds & component specs)
+ *
+ * Contrast notes (reported as-is, original token colours preserved):
+ * - All text pairings pass WCAG 2.1 AA (5.18:1 – 14.1:1).
+ * - Border (#D9E1EA) on Surface (#FFFFFF) is 1.32:1 (below WCAG 1.4.11 3:1
+ *   non-text contrast if relied on alone for control boundaries).
+ * - Primary (#1D4ED8) on Blue 300 (#93C5FD) is 3.72:1 (AA large text / UI only).
+ * - Focus rings use Primary (#1D4ED8) (6.7:1 on Surface, 6.19:1 on Canvas).
+ */
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  color-scheme: light;
+
+  /* 01 / Neutral foundation */
+  --iptrack-canvas: #f4f6fa;
+  --iptrack-surface: #ffffff;
+  --iptrack-subtle: #e9eef5;
+  --iptrack-border: #d9e1ea;
+  --iptrack-text-secondary: #526174;
+  --iptrack-text-primary: #172b4d;
+
+  /* 02 / Brand blue */
+  --iptrack-blue-100: #dbeafe;
+  --iptrack-blue-300: #93c5fd;
+  --iptrack-primary: #1d4ed8;
+  --iptrack-blue-800: #1e40af;
+
+  /* 03 / Semantic backgrounds (design system sheet) */
+  --iptrack-success-bg: #dcfce7;
+  --iptrack-warning-bg: #fef3c7;
+  --iptrack-danger-bg: #fee4e2;
+  --iptrack-information-bg: #e0f2fe;
+  --iptrack-review-bg: #f3e8ff;
+  --iptrack-neutral-bg: #f3f4f6;
+
+  /* 03b / Semantic foregrounds (component Badge SVGs & KPI Card SVG) */
+  --iptrack-success-text: #166534;
+  --iptrack-warning-text: #92400e;
+  --iptrack-danger-text: #b42318;
+  --iptrack-information-text: #075985;
+  --iptrack-review-text: #6b21a8;
+  --iptrack-neutral-text: #374151;
+
+  /* 04 / IP categories */
+  --iptrack-ip-patent: #1d4ed8;
+  --iptrack-ip-trademark: #7e22ce;
+  --iptrack-ip-copyright: #0f766e;
+  --iptrack-ip-industrial-design: #c2410c;
+
+  /* 06 / Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* 06 / Radius scale */
+  --iptrack-radius-6: 6px;
+  --iptrack-radius-8: 8px;
+  --iptrack-radius-12: 12px;
+  --iptrack-radius-16: 16px;
+
+  /* 06 / Desktop layout dimensions */
+  --layout-sidebar-width: 240px;
+  --layout-header-height: 64px;
+  --layout-card-gap: 24px;
+
+  /* shadcn/ui base variable mappings */
+  --background: var(--iptrack-canvas);
+  --foreground: var(--iptrack-text-primary);
+  --card: var(--iptrack-surface);
+  --card-foreground: var(--iptrack-text-primary);
+  --popover: var(--iptrack-surface);
+  --popover-foreground: var(--iptrack-text-primary);
+  --primary: var(--iptrack-primary);
+  --primary-foreground: var(--iptrack-surface);
+  --secondary: var(--iptrack-surface);
+  --secondary-foreground: var(--iptrack-text-primary);
+  --muted: var(--iptrack-subtle);
+  --muted-foreground: var(--iptrack-text-secondary);
+  --accent: var(--iptrack-blue-100);
+  --accent-foreground: var(--iptrack-primary);
+  --destructive: var(--iptrack-danger-text);
+  --destructive-foreground: var(--iptrack-surface);
+  --border: var(--iptrack-border);
+  --input: var(--iptrack-border);
+  --ring: var(--iptrack-primary);
+  --radius: var(--iptrack-radius-8);
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+@theme inline {
+  /* Fonts */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-heading: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Neutral foundation */
+  --color-canvas: var(--iptrack-canvas);
+  --color-surface: var(--iptrack-surface);
+  --color-subtle: var(--iptrack-subtle);
+  --color-line: var(--iptrack-border);
+  --color-text-secondary: var(--iptrack-text-secondary);
+  --color-text-primary: var(--iptrack-text-primary);
+
+  /* Brand blue */
+  --color-blue-100: var(--iptrack-blue-100);
+  --color-blue-300: var(--iptrack-blue-300);
+  --color-brand-primary: var(--iptrack-primary);
+  --color-blue-800: var(--iptrack-blue-800);
+
+  /* Semantic tokens */
+  --color-success-bg: var(--iptrack-success-bg);
+  --color-success-text: var(--iptrack-success-text);
+  --color-warning-bg: var(--iptrack-warning-bg);
+  --color-warning-text: var(--iptrack-warning-text);
+  --color-danger-bg: var(--iptrack-danger-bg);
+  --color-danger-text: var(--iptrack-danger-text);
+  --color-information-bg: var(--iptrack-information-bg);
+  --color-information-text: var(--iptrack-information-text);
+  --color-review-bg: var(--iptrack-review-bg);
+  --color-review-text: var(--iptrack-review-text);
+  --color-neutral-bg: var(--iptrack-neutral-bg);
+  --color-neutral-text: var(--iptrack-neutral-text);
+
+  /* IP category tokens */
+  --color-ip-patent: var(--iptrack-ip-patent);
+  --color-ip-trademark: var(--iptrack-ip-trademark);
+  --color-ip-copyright: var(--iptrack-ip-copyright);
+  --color-ip-industrial-design: var(--iptrack-ip-industrial-design);
+
+  /* Radius tokens */
+  --radius-xs: var(--iptrack-radius-6);
+  --radius-sm: var(--iptrack-radius-8);
+  --radius-md: var(--iptrack-radius-12);
+  --radius-lg: var(--iptrack-radius-16);
+  --radius-control: var(--iptrack-radius-8);
+  --radius-card: var(--iptrack-radius-12);
+
+  /* Spacing tokens */
+  --spacing-sidebar: var(--layout-sidebar-width);
+  --spacing-header: var(--layout-header-height);
+  --spacing-card-gap: var(--layout-card-gap);
+
+  /* shadcn/ui semantic mappings */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
+
   html {
-    @apply font-sans;
+    background-color: var(--iptrack-canvas);
+    color: var(--iptrack-text-primary);
+    overflow-x: clip;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-text-primary antialiased;
+    overflow-x: clip;
+  }
+
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 }
