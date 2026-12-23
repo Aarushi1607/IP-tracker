@@ -1,5 +1,3 @@
-"use client";
-
 import { NavItem } from "@/components/layout/nav-item";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,21 +8,11 @@ import {
   getActiveNavHref,
   getActiveNavItem,
 } from "@/lib/navigation";
-import { usePathname } from "next/navigation";
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Outlet, useLocation } from "react-router";
 
-export interface AppShellProps {
-  children: ReactNode;
-}
-
-export function AppShell({ children }: AppShellProps) {
-  const pathname = usePathname();
+export function AppShell() {
+  const { pathname } = useLocation();
   const activeHref = getActiveNavHref(pathname);
   const activeItem = getActiveNavItem(pathname);
   const pageTitle = activeItem?.pageTitle ?? "Overview";
@@ -95,7 +83,7 @@ export function AppShell({ children }: AppShellProps) {
           {NAV_ITEMS.map((item) => (
             <NavItem
               key={item.href}
-              href={item.href}
+              to={item.href}
               label={item.label}
               active={activeHref === item.href}
               variant="template"
@@ -147,7 +135,7 @@ export function AppShell({ children }: AppShellProps) {
               {NAV_ITEMS.map((item) => (
                 <NavItem
                   key={item.href}
-                  href={item.href}
+                  to={item.href}
                   label={item.label}
                   active={activeHref === item.href}
                   variant="template"
@@ -201,7 +189,7 @@ export function AppShell({ children }: AppShellProps) {
           className="min-w-0 flex-1 bg-canvas px-4 py-6 focus-visible:outline-none sm:px-6 lg:px-8 lg:py-8"
         >
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            {children}
+            <Outlet />
           </div>
         </main>
       </div>

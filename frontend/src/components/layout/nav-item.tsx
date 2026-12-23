@@ -1,9 +1,7 @@
 import { cn } from "cn";
-import Link from "next/link";
-import type { ComponentPropsWithoutRef } from "react";
+import { Link, type LinkProps } from "react-router";
 
-export interface NavItemProps
-  extends Omit<ComponentPropsWithoutRef<typeof Link>, "children"> {
+export interface NavItemProps extends Omit<LinkProps, "children"> {
   label: string;
   active?: boolean;
   /**

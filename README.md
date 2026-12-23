@@ -2,7 +2,7 @@
 
 Phase 1 project foundation for **IPTrack**, an institutional system to submit, document, manage, and track intellectual property applications.
 
-- **Frontend:** Next.js (App Router), React, TypeScript (strict), Tailwind CSS, shadcn/ui base (`frontend/`)
+- **Frontend:** Vite, React, TypeScript (strict), Tailwind CSS v4, React Router, shadcn/ui base (`frontend/`)
 - **Backend:** FastAPI, Uvicorn, pydantic-settings, SQLAlchemy 2, Psycopg 3 (`backend/`)
 - **Database:** PostgreSQL 18 via Docker Compose (`docker-compose.yml`, bound to `127.0.0.1:5432`)
 - **Scope note:** This branch (`applicant-dashboard`) implements only Phase 1 (runnable frontend, backend, and health checks). No auth, tables, dashboards, forms, or chatbot are included yet.
@@ -40,7 +40,7 @@ cp frontend/.env.example frontend/.env.local
 Edit:
 - **Root `.env`**: set `POSTGRES_PASSWORD` to your chosen database password.
 - **`backend/.env`**: replace `YOUR_PASSWORD` in `DATABASE_URL` with the **URL-encoded** version of that exact same password.
-- **`frontend/.env.local`**: leave as `http://localhost:8000/api/v1` unless you change the backend host/port.
+- **`frontend/.env.local`**: leave as `VITE_API_BASE_URL=http://localhost:8000/api/v1` unless you change the backend host/port.
 
 ### URL-encoding special characters in `DATABASE_URL`
 
@@ -115,7 +115,7 @@ Backend runs at `http://127.0.0.1:8000`. The API starts cleanly even when Postgr
 
 ---
 
-## 4. Setup & Run Frontend (Next.js)
+## 4. Setup & Run Frontend (Vite + React)
 
 Open a second terminal:
 
@@ -125,7 +125,10 @@ npm install
 npm run dev
 ```
 
-Frontend runs at `http://localhost:3000` and displays `IPTrack`, API status, Database status (`checking`, `connected`, `unavailable`), and a **Retry** button.
+Frontend runs at `http://localhost:5173`.
+- Dashboard shell: `http://localhost:5173/`
+- System status: `http://localhost:5173/system-status` (`IPTrack`, API status, Database status: `checking`, `connected`, `unavailable`, and **Retry** button)
+- Design system (dev only): `http://localhost:5173/design-system` (omitted from production builds)
 
 ---
 
@@ -175,6 +178,6 @@ Do not edit, rename, move, or delete original reference files.
   - If your password contains special characters, make sure it is URL-encoded in `backend/.env`.
   - Restart Uvicorn after editing `backend/.env` (`get_settings()` is cached).
   - If you changed `POSTGRES_PASSWORD` after the volume was already created, PostgreSQL will not update the stored password automatically; recreate the volume with `docker compose down -v && docker compose up -d` (deletes local DB data).
-- **CORS error in the browser:** Ensure `FRONTEND_ORIGIN` in `backend/.env` exactly matches the browser URL (e.g. `http://localhost:3000`, no trailing slash). Notice `localhost` and `127.0.0.1` are treated as different origins.
+- **CORS error in the browser:** Ensure `FRONTEND_ORIGIN` in `backend/.env` exactly matches the browser URL (e.g. `http://localhost:5173`, no trailing slash). Notice `localhost` and `127.0.0.1` are treated as different origins.
 - **PowerShell script execution blocked when activating `.venv`:** Run `.\.venv\Scripts\uvicorn.exe app.main:app --reload --host 127.0.0.1 --port 8000` directly without activating, or allow local scripts with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 - **PostgreSQL 18 volume error on older configs:** Ensure `docker-compose.yml` mounts the named volume at `/var/lib/postgresql`, not `/var/lib/postgresql/data`.

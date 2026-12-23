@@ -5,11 +5,10 @@
 *.env
 !*.env.example
 
-# Node.js / Next.js
+# Node.js / Vite
 node_modules/
-.next/
-out/
-next-env.d.ts
+dist/
+dist-ssr/
 *.tsbuildinfo
 
 # Python / Virtual environments

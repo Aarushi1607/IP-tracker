@@ -6,13 +6,7 @@ import { IpTypeBadge } from "@/components/ui/ip-type-badge";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { TextInput } from "@/components/ui/text-input";
 import { PRODUCT_NAME } from "@/lib/navigation";
-import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-
-export const metadata: Metadata = {
-  title: "Design System (Dev Only)",
-};
+import { Link } from "react-router";
 
 interface SwatchItem {
   name: string;
@@ -89,10 +83,6 @@ function SwatchGrid({ items }: { items: readonly SwatchItem[] }) {
 }
 
 export default function DesignSystemPage() {
-  if (process.env.NODE_ENV === "production") {
-    notFound();
-  }
-
   return (
     <main className="min-h-screen bg-canvas px-4 py-8 text-text-primary sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl space-y-6">
@@ -112,7 +102,7 @@ export default function DesignSystemPage() {
           </div>
 
           <Link
-            href="/"
+            to="/"
             className="inline-flex h-11 items-center rounded-control border border-border bg-surface px-[18px] text-sm font-semibold text-text-primary transition-colors hover:bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             Back to dashboard
@@ -365,13 +355,13 @@ export default function DesignSystemPage() {
               </h3>
               <div className="flex max-w-[240px] flex-col gap-0.5 rounded-card border border-border bg-surface p-4">
                 <NavItem
-                  href="/design-system"
+                  to="/design-system"
                   label="Overview (active)"
                   active
                   variant="template"
                 />
                 <NavItem
-                  href="/design-system"
+                  to="/design-system"
                   label="My Applications (default)"
                   variant="template"
                 />
@@ -384,14 +374,14 @@ export default function DesignSystemPage() {
               </h3>
               <div className="flex max-w-[240px] flex-col gap-1 rounded-card border border-border bg-surface p-4">
                 <NavItem
-                  href="/design-system"
+                  to="/design-system"
                   label="Overview (active)"
                   active
                   variant="pill"
                   showIconPlaceholder
                 />
                 <NavItem
-                  href="/design-system"
+                  to="/design-system"
                   label="My Applications (default)"
                   variant="pill"
                   showIconPlaceholder

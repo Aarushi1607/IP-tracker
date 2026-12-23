@@ -1,5 +1,3 @@
-"use client";
-
 import { cn } from "cn";
 import { useId, type InputHTMLAttributes } from "react";
 

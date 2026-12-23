@@ -1,14 +1,9 @@
 import { PhaseEmptyState } from "@/components/common/phase-empty-state";
 import { NAV_ITEMS } from "@/lib/navigation";
-import type { Metadata } from "next";
 
-const page = NAV_ITEMS[5];
+const page = NAV_ITEMS[1];
 
-export const metadata: Metadata = {
-  title: page.pageTitle,
-};
-
-export default function MessagesPage() {
+export function ApplicationsPage() {
   return (
     <PhaseEmptyState title={page.pageTitle} description={page.description} />
   );

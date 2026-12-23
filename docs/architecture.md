@@ -9,7 +9,7 @@ Phase 1 establishes the runnable project skeleton, verified health endpoints, Do
 ## Architectural Layers
 
 ```text
-Browser (Next.js Client Components)
+Browser (React SPA via Vite + React Router)
   └── frontend/src/services/        Typed HTTP calls with timeouts
         └── HTTP/JSON (CORS: FRONTEND_ORIGIN only)
               └── backend/app/api/v1/   Route handlers & HTTP status mapping
@@ -19,9 +19,10 @@ Browser (Next.js Client Components)
 ```
 
 1. **Presentation Layer (`frontend/`)**
-   - Next.js (App Router), React, TypeScript (`strict`), Tailwind CSS, and `shadcn/ui` base tooling.
+   - Vite, React, TypeScript (`strict`), Tailwind CSS v4 (`@tailwindcss/vite`), React Router (`react-router`), `@fontsource-variable/inter`, and `shadcn/ui` base tooling.
    - Responsible strictly for rendering UI, handling user interaction, and calling the backend API over HTTP.
-   - **Rule:** Business logic and direct database access stay in FastAPI. Do **not** add Next.js API routes or Server Actions for business logic or database queries.
+   - **Rule:** Business logic and direct database access stay in FastAPI.
+   - `/design-system` is guarded by `import.meta.env.DEV` and excluded from production bundles (`dist/`).
 
 2. **API Layer (`backend/app/api/v1/`)**
    - FastAPI routers, request/response validation via Pydantic (`backend/app/schemas/`), HTTP status codes, and safe error formatting.
@@ -68,27 +69,33 @@ IP-tracker/
 │       ├── schemas/             # Pydantic schemas (future phases)
 │       └── services/            # Business logic (future phases)
 └── frontend/
-    ├── .env.example             # NEXT_PUBLIC_API_BASE_URL template
+    ├── .env.example             # VITE_API_BASE_URL template
+    ├── index.html               # Vite SPA HTML entry
+    ├── vite.config.ts           # Vite + React + Tailwind v4 config (port 5173)
+    ├── public/favicon.ico       # Static app favicon
     └── src/
-        ├── app/
-        │   ├── layout.tsx       # Root layout
-        │   ├── globals.css      # Tailwind + shadcn base styles
-        │   └── page.tsx         # Temporary system status page
+        ├── main.tsx             # React root, Inter font, BrowserRouter
+        ├── App.tsx              # React Router routes & dev-only /design-system
+        ├── vite-env.d.ts        # Typed import.meta.env definitions
+        ├── styles/
+        │   └── globals.css      # Light-only design tokens & Tailwind v4 theme
+        ├── pages/               # Route pages (7 sidebar, system-status, dev design-system, 404)
         ├── components/
-        │   ├── ui/              # shadcn/ui base components
-        │   └── common/          # Shared components (SystemStatus)
+        │   ├── ui/              # Design-system & shadcn/ui base components
+        │   ├── layout/          # AppShell and NavItem
+        │   └── common/          # Shared components (SystemStatus, PhaseEmptyState)
         ├── features/            # Feature modules (future phases)
         ├── services/            # Typed API client calls with AbortController timeout
         ├── types/               # Strict TypeScript interfaces (no `any`)
-        └── lib/                 # Shared frontend utilities (cn helper)
+        └── lib/                 # Shared frontend utilities (navigation, cn helper)
 ```
 
-## Request Flow (Phase 1)
+## Request Flow (Health Check)
 
-1. The user opens `http://localhost:3000`.
-2. `page.tsx` renders the client component `SystemStatus` (`frontend/src/components/common/system-status.tsx`).
+1. The user opens `http://localhost:5173/system-status`.
+2. `SystemStatusPage` renders `SystemStatus` (`frontend/src/components/common/system-status.tsx`).
 3. On mount (and when clicking **Retry**), `SystemStatus` runs two independent requests in parallel through `frontend/src/services/health.ts` with a request timeout:
-   - `GET {NEXT_PUBLIC_API_BASE_URL}/health`
+   - `GET {VITE_API_BASE_URL}/health`
      - `200 {"status":"ok"}` → API state: `connected`
      - Network error / timeout / non-200 → API state: `unavailable`
    - `GET {NEXT_PUBLIC_API_BASE_URL}/health/db`
