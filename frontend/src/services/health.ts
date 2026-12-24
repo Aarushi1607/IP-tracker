@@ -1,36 +1,13 @@
-import type {
-  ApiHealthResponse,
-  DatabaseHealthResponse,
-  ServiceConnectionState,
-  SystemHealthSnapshot,
-} from "@/types/health";
+import { getSupabaseConfig } from "@/lib/supabase";
+import type { SupabaseAuthHealthResult } from "@/types/health";
 
-const DEFAULT_API_BASE_URL = "http://localhost:8000/api/v1";
 const REQUEST_TIMEOUT_MS = 8000;
 
-function getApiBaseUrl(): string {
-  const configured = import.meta.env.VITE_API_BASE_URL?.trim();
-  const baseUrl = configured && configured.length > 0 ? configured : DEFAULT_API_BASE_URL;
-  return baseUrl.replace(/\/+$/, "");
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-function isApiHealthResponse(value: unknown): value is ApiHealthResponse {
-  return isRecord(value) && value.status === "ok";
-}
-
-function isDatabaseHealthResponse(value: unknown): value is DatabaseHealthResponse {
-  return (
-    isRecord(value) &&
-    (value.status === "ok" || value.status === "error") &&
-    (value.database === "connected" || value.database === "unavailable")
-  );
-}
-
-async function fetchWithTimeout(url: string, timeoutMs: number): Promise<Response> {
+async function fetchWithTimeout(
+  url: string,
+  publishableKey: string,
+  timeoutMs: number,
+): Promise<Response> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -40,6 +17,7 @@ async function fetchWithTimeout(url: string, timeoutMs: number): Promise<Respons
       cache: "no-store",
       headers: {
         Accept: "application/json",
+        apikey: publishableKey,
       },
       signal: controller.signal,
     });
@@ -48,51 +26,29 @@ async function fetchWithTimeout(url: string, timeoutMs: number): Promise<Respons
   }
 }
 
-export async function checkApiHealth(
+/**
+ * Checks Supabase Auth service health without reading any database table data.
+ * Never logs or returns keys, URLs, or internal error details.
+ */
+export async function checkSupabaseAuthHealth(
   timeoutMs: number = REQUEST_TIMEOUT_MS,
-): Promise<ServiceConnectionState> {
-  try {
-    const response = await fetchWithTimeout(`${getApiBaseUrl()}/health`, timeoutMs);
-    if (!response.ok) {
-      return "unavailable";
-    }
-    const payload: unknown = await response.json();
-    return isApiHealthResponse(payload) ? "connected" : "unavailable";
-  } catch {
-    return "unavailable";
+): Promise<SupabaseAuthHealthResult> {
+  const config = getSupabaseConfig();
+  if (!config) {
+    return { auth: "unavailable", configured: false };
   }
-}
 
-export async function checkDatabaseHealth(
-  timeoutMs: number = REQUEST_TIMEOUT_MS,
-): Promise<ServiceConnectionState> {
   try {
-    const response = await fetchWithTimeout(`${getApiBaseUrl()}/health/db`, timeoutMs);
-    if (response.status === 503) {
-      return "unavailable";
-    }
-    if (!response.ok) {
-      return "unavailable";
-    }
-    const payload: unknown = await response.json();
-    if (!isDatabaseHealthResponse(payload)) {
-      return "unavailable";
-    }
-    return payload.status === "ok" && payload.database === "connected"
-      ? "connected"
-      : "unavailable";
+    const response = await fetchWithTimeout(
+      `${config.url}/auth/v1/health`,
+      config.publishableKey,
+      timeoutMs,
+    );
+    return {
+      auth: response.ok ? "connected" : "unavailable",
+      configured: true,
+    };
   } catch {
-    return "unavailable";
+    return { auth: "unavailable", configured: true };
   }
-}
-
-export async function checkSystemHealth(
-  timeoutMs: number = REQUEST_TIMEOUT_MS,
-): Promise<SystemHealthSnapshot> {
-  const [api, database] = await Promise.all([
-    checkApiHealth(timeoutMs),
-    checkDatabaseHealth(timeoutMs),
-  ]);
-
-  return { api, database };
 }

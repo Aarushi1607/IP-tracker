@@ -1,6 +1,6 @@
-# IPTrack Frontend (Vite + React + TypeScript)
+# IPTrack Frontend (Vite + React + TypeScript + Supabase)
 
-Applicant dashboard frontend built with Vite, React, TypeScript (strict), Tailwind CSS v4, React Router, and `@fontsource-variable/inter`.
+Applicant dashboard frontend built with Vite, React, TypeScript (strict), Tailwind CSS v4, React Router, `@fontsource-variable/inter`, and `@supabase/supabase-js`.
 
 ## Scripts
 
@@ -12,4 +12,11 @@ npm run preview   # Preview production build on http://localhost:4173
 npm run lint      # ESLint check
 ```
 
-Copy `.env.example` to `.env.local` and set `VITE_API_BASE_URL` if the backend URL differs from `http://localhost:8000/api/v1`.
+## Environment
+
+Copy `.env.example` to `.env.local` and enter your Supabase project URL and **publishable** key:
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+Never put a secret or `service_role` key in frontend environment files or source code. All real `.env` files are gitignored.

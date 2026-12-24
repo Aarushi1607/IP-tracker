@@ -1,52 +1,41 @@
 # IPTrack Architecture
 
-IPTrack is an institutional system to submit, document, manage, and track intellectual property (IP) applications. This repository hosts the **Applicant (user) dashboard** (`frontend/`) and the **FastAPI backend** (`backend/`). An Admin dashboard is in the broader project scope, and a pre-built AI chatbot will be integrated in a later phase.
+IPTrack is an institutional system to submit, document, manage, and track intellectual property (IP) applications. This repository hosts the **Applicant (user) dashboard** (`frontend/`), backed directly by **Supabase** (Auth, PostgreSQL, and Row Level Security). An Admin dashboard is in the broader project scope, and a pre-built AI chatbot will be integrated in a later phase.
 
-## Phase 1 Scope
+## Current Scope
 
-Phase 1 establishes the runnable project skeleton, verified health endpoints, Dockerized PostgreSQL configuration, and strict architectural boundaries. No authentication, database tables, migrations, dashboards, forms, uploads, mock data, or chatbot features exist yet.
+The repository contains the Vite + React + TypeScript frontend shell, design system, single typed Supabase client, and a `/system-status` check against Supabase Auth health. No login screens, data tables UI, uploads, or chatbot features exist yet.
 
 ## Architectural Layers
 
 ```text
 Browser (React SPA via Vite + React Router)
-  └── frontend/src/services/        Typed HTTP calls with timeouts
-        └── HTTP/JSON (CORS: FRONTEND_ORIGIN only)
-              └── backend/app/api/v1/   Route handlers & HTTP status mapping
-                    └── backend/app/services/   Business logic (future phases)
-                          └── backend/app/models/ + db/session.py   SQLAlchemy ORM
-                                └── PostgreSQL 18 (Docker, 127.0.0.1:5432)
+  ├── frontend/src/services/        Typed service calls & timeouts
+  └── frontend/src/lib/supabase.ts  Single typed Supabase client (publishable key only)
+        └── HTTPS (apikey: VITE_SUPABASE_PUBLISHABLE_KEY)
+              └── Supabase Platform
+                    ├── Supabase Auth (/auth/v1/health, future auth flows)
+                    └── PostgreSQL + Row Level Security (RLS = security boundary)
 ```
 
 1. **Presentation Layer (`frontend/`)**
    - Vite, React, TypeScript (`strict`), Tailwind CSS v4 (`@tailwindcss/vite`), React Router (`react-router`), `@fontsource-variable/inter`, and `shadcn/ui` base tooling.
-   - Responsible strictly for rendering UI, handling user interaction, and calling the backend API over HTTP.
-   - **Rule:** Business logic and direct database access stay in FastAPI.
    - `/design-system` is guarded by `import.meta.env.DEV` and excluded from production bundles (`dist/`).
 
-2. **API Layer (`backend/app/api/v1/`)**
-   - FastAPI routers, request/response validation via Pydantic (`backend/app/schemas/`), HTTP status codes, and safe error formatting.
-   - Never expose credentials, connection strings, internal exception messages, or stack traces to clients.
-   - CORS allows only the configured `FRONTEND_ORIGIN`.
+2. **Client Integration Layer (`frontend/src/lib/supabase.ts`, `frontend/src/services/`)**
+   - Exposes **one** typed `@supabase/supabase-js` client (`supabase`) using only `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+   - `frontend/src/types/supabase.ts` holds a placeholder `Database` type (no table definitions yet).
+   - Never use, import, or store a Supabase secret or `service_role` key in the frontend.
 
-3. **Service Layer (`backend/app/services/`)**
-   - Reserved for application business logic, workflow transitions, and authorization checks in later phases.
-
-4. **Data Access Layer (`backend/app/db/`, `backend/app/models/`)**
-   - SQLAlchemy 2.x engine and session factory using Psycopg 3 (`postgresql+psycopg://`).
-   - Short connection timeout (`db_connect_timeout_seconds = 3`) so health checks fail fast and the API still boots when PostgreSQL is stopped.
-
-5. **Database Layer (`docker-compose.yml`)**
-   - Single PostgreSQL 18 service (`postgres:18-alpine`), database `iptrack`, bound strictly to `127.0.0.1:5432`.
-   - Named volume mounted at `/var/lib/postgresql` (the required mount path for PostgreSQL 18+).
+3. **Backend & Data Layer (Supabase)**
+   - Supabase replaces the previous FastAPI + local PostgreSQL + Docker setup.
+   - All browser-initiated database access goes directly to Supabase and **must** be protected by **Row Level Security (RLS)**.
 
 ## Folder Structure
 
 ```text
 IP-tracker/
-├── .env.example                 # Root Docker Compose env template (POSTGRES_PASSWORD)
-├── .gitignore                   # Excludes .env files, deps, build output, uploads, design-reference/
-├── docker-compose.yml           # Local PostgreSQL 18 service
+├── .gitignore                   # Ignores all real .env files, deps, dist, uploads, design-reference/
 ├── README.md                    # Setup, run, and troubleshooting guide
 ├── docs/
 │   └── architecture.md          # This document
@@ -55,21 +44,8 @@ IP-tracker/
 │   ├── templates/               # Design system / token sheets
 │   ├── components/              # SVG component references
 │   └── icons/                   # Custom icon set (currently empty)
-├── backend/
-│   ├── .env.example             # Backend environment variable template
-│   ├── requirements.txt         # Python dependencies
-│   └── app/
-│       ├── main.py              # FastAPI app factory & CORS middleware
-│       ├── api/v1/
-│       │   ├── router.py        # Aggregates v1 routers
-│       │   └── health.py        # /health and /health/db endpoints
-│       ├── core/config.py       # pydantic-settings configuration
-│       ├── db/session.py        # Lazy SQLAlchemy engine, get_db, SELECT 1 check
-│       ├── models/              # ORM models (future phases)
-│       ├── schemas/             # Pydantic schemas (future phases)
-│       └── services/            # Business logic (future phases)
 └── frontend/
-    ├── .env.example             # VITE_API_BASE_URL template
+    ├── .env.example             # VITE_SUPABASE_URL & VITE_SUPABASE_PUBLISHABLE_KEY placeholders
     ├── index.html               # Vite SPA HTML entry
     ├── vite.config.ts           # Vite + React + Tailwind v4 config (port 5173)
     ├── public/favicon.ico       # Static app favicon
@@ -85,35 +61,34 @@ IP-tracker/
         │   ├── layout/          # AppShell and NavItem
         │   └── common/          # Shared components (SystemStatus, PhaseEmptyState)
         ├── features/            # Feature modules (future phases)
-        ├── services/            # Typed API client calls with AbortController timeout
-        ├── types/               # Strict TypeScript interfaces (no `any`)
-        └── lib/                 # Shared frontend utilities (navigation, cn helper)
+        ├── services/            # Typed service helpers (Supabase Auth health check)
+        ├── types/               # Strict TypeScript interfaces (health, supabase placeholder)
+        └── lib/                 # Shared utilities (supabase client, navigation, cn helper)
 ```
 
-## Request Flow (Health Check)
+## Request Flow (System Status)
 
 1. The user opens `http://localhost:5173/system-status`.
 2. `SystemStatusPage` renders `SystemStatus` (`frontend/src/components/common/system-status.tsx`).
-3. On mount (and when clicking **Retry**), `SystemStatus` runs two independent requests in parallel through `frontend/src/services/health.ts` with a request timeout:
-   - `GET {VITE_API_BASE_URL}/health`
-     - `200 {"status":"ok"}` → API state: `connected`
-     - Network error / timeout / non-200 → API state: `unavailable`
-   - `GET {NEXT_PUBLIC_API_BASE_URL}/health/db`
-     - `200 {"status":"ok","database":"connected"}` → Database state: `connected`
-     - `503 {"status":"error","database":"unavailable"}` (or error/timeout) → Database state: `unavailable`
-4. A `503` from `/health/db` **only** marks Database as `unavailable`; if `/health` returned `200`, API remains `connected`.
+3. On mount (and when clicking **Retry**), `SystemStatus` calls `checkSupabaseAuthHealth()` (`frontend/src/services/health.ts`) with an `8000ms` timeout:
+   - Reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` via `getSupabaseConfig()`.
+   - If missing or invalid → state: `unavailable` (`configured: false`).
+   - Sends `GET {VITE_SUPABASE_URL}/auth/v1/health` with header `apikey: {VITE_SUPABASE_PUBLISHABLE_KEY}`.
+   - HTTP `200` → state: `connected`. Non-200 / network error / timeout → state: `unavailable`.
+4. No database table data is read during the health check, and no URLs, keys, or error details are exposed.
 
-## Security Rule: Role AND Ownership (Future Phases)
+## Security Boundary: Row Level Security (RLS)
 
-Every future protected endpoint **must** enforce both:
+Because the frontend communicates directly with Supabase using the public **publishable** key, **PostgreSQL Row Level Security (RLS) is the sole security boundary** for all data access. Client-side checks, route guards, and UI hiding are for UX only and are **not** security controls.
 
-1. **Role check:** Verify the authenticated principal holds a role permitted to perform the action (e.g., `applicant` vs. `admin`).
-2. **Ownership check:** For applicant-scoped resources (applications, documents, messages, timeline events, notifications), verify the resource belongs to the authenticated user (`resource.owner_id == current_user.id`) at the query/service layer.
+> **Status: REQUIRED BUT NOT YET IMPLEMENTED.**
+> Current Supabase policies allow **public read**. Per-user ownership and role-based RLS policies have **not** been implemented yet.
 
-Additional rules:
-- Never trust `user_id`, `role`, or ownership fields sent by the client.
-- Return consistent `403`/`404` responses without leaking whether another user's record exists.
-- Validate all inputs with Pydantic schemas on the server, regardless of client-side validation.
+Required rules before shipping authentication or real applicant data:
+1. Enable RLS on every application table with default-deny (no anonymous or public access to private applicant data).
+2. Enforce **role AND ownership** inside RLS policies (e.g., applicants may only `SELECT`, `INSERT`, `UPDATE`, or `DELETE` records tied to `auth.uid()`, while admin access is gated by a trusted server-managed role claim or table).
+3. Never trust client-supplied `user_id`, `role`, or ownership fields.
+4. Never expose or commit a Supabase **secret** or **`service_role`** key in the frontend repository, browser bundles, or `.env.local`.
 
 ## Design Asset Rules (Mandatory for All Phases)
 
@@ -122,12 +97,12 @@ Design assets live in `design-reference/` (gitignored):
 - `design-reference/dashboard-template/` — primary source for layout, sidebar, header, colors, typography, spacing, and page structure.
 - `design-reference/templates/` — design system and token reference sheets.
 - `design-reference/components/` — SVG component references.
-- `design-reference/icons/` — custom icon assets (to be supplied before UI icon work).
+- `design-reference/icons/` — custom icon assets (currently empty).
 
 Rules:
 1. Use the provided dashboard template as the primary visual source.
 2. Use the provided components and icons — no substitute designs or icon sets. (`lucide-react` may remain installed as a `shadcn` dependency, but must **not** be used in the UI.)
-3. `shadcn/ui` is a functional base only; restyle it to match the provided design assets in Phase 2+.
+3. `shadcn/ui` is a functional base only; restyle it to match the provided design assets.
 4. If an asset is missing or conflicts with another asset, ask before improvising.
 5. Never edit, rename, move, or delete original reference files.
 6. Before building any UI in a phase, list the assets found and how each will be used.

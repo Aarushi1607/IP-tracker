@@ -1,16 +1,16 @@
 import { StatusBadge, type StatusBadgeTone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { StandardCard } from "@/components/ui/card";
-import { checkSystemHealth } from "@/services/health";
+import { checkSupabaseAuthHealth } from "@/services/health";
 import type {
   ServiceConnectionState,
-  SystemHealthSnapshot,
+  SupabaseAuthHealthResult,
 } from "@/types/health";
 import { useCallback, useEffect, useState } from "react";
 
-const INITIAL_STATUS: SystemHealthSnapshot = {
-  api: "checking",
-  database: "checking",
+const INITIAL_STATUS: SupabaseAuthHealthResult = {
+  auth: "checking",
+  configured: true,
 };
 
 function badgeToneForState(state: ServiceConnectionState): StatusBadgeTone {
@@ -25,26 +25,26 @@ function badgeToneForState(state: ServiceConnectionState): StatusBadgeTone {
 }
 
 export function SystemStatus() {
-  const [status, setStatus] = useState<SystemHealthSnapshot>(INITIAL_STATUS);
+  const [status, setStatus] = useState<SupabaseAuthHealthResult>(INITIAL_STATUS);
   const [isChecking, setIsChecking] = useState<boolean>(true);
 
   const runChecks = useCallback(async () => {
     setIsChecking(true);
     setStatus(INITIAL_STATUS);
 
-    const snapshot = await checkSystemHealth();
-    setStatus(snapshot);
+    const result = await checkSupabaseAuthHealth();
+    setStatus(result);
     setIsChecking(false);
   }, []);
 
   useEffect(() => {
     let active = true;
 
-    checkSystemHealth().then((snapshot) => {
+    checkSupabaseAuthHealth().then((result) => {
       if (!active) {
         return;
       }
-      setStatus(snapshot);
+      setStatus(result);
       setIsChecking(false);
     });
 
@@ -65,23 +65,23 @@ export function SystemStatus() {
 
         <dl className="mt-6 space-y-3">
           <div className="flex items-center justify-between gap-4 rounded-control border border-border bg-surface px-4 py-3">
-            <dt className="text-sm font-medium text-text-primary">API</dt>
+            <dt className="text-sm font-medium text-text-primary">
+              Supabase Auth
+            </dt>
             <dd aria-live="polite">
-              <StatusBadge tone={badgeToneForState(status.api)}>
-                {status.api}
-              </StatusBadge>
-            </dd>
-          </div>
-
-          <div className="flex items-center justify-between gap-4 rounded-control border border-border bg-surface px-4 py-3">
-            <dt className="text-sm font-medium text-text-primary">Database</dt>
-            <dd aria-live="polite">
-              <StatusBadge tone={badgeToneForState(status.database)}>
-                {status.database}
+              <StatusBadge tone={badgeToneForState(status.auth)}>
+                {status.auth}
               </StatusBadge>
             </dd>
           </div>
         </dl>
+
+        {!isChecking && !status.configured && (
+          <p className="mt-3 text-xs text-warning-text">
+            Supabase client environment variables are not configured in{" "}
+            <code className="font-mono">frontend/.env.local</code>.
+          </p>
+        )}
 
         <Button
           type="button"

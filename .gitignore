@@ -1,4 +1,4 @@
-# Environment files (keep .env.example templates)
+# Environment files (keep all real .env files ignored; allow .env.example template)
 .env
 .env.*
 !.env.example
@@ -10,17 +10,6 @@ node_modules/
 dist/
 dist-ssr/
 *.tsbuildinfo
-
-# Python / Virtual environments
-.venv/
-venv/
-env/
-__pycache__/
-*.py[cod]
-*$py.class
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
 
 # Uploads & local artifacts
 uploads/
